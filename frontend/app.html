@@ -1,0 +1,301 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FilterX | AI Search Dashboard</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+        <a href="index.html" class="brand">
+            <span class="brand-icon">F</span>
+            <span>Filter<span class="blue">X</span></span>
+        </a>
+
+        <div class="workspace">
+            <span class="workspace-icon">✦</span>
+            <div>
+                <strong>FilterX Workspace</strong>
+                <small>Student Prototype</small>
+            </div>
+            <span class="workspace-arrow">⌄</span>
+        </div>
+
+        <p class="menu-label">WORKSPACE</p>
+
+        <nav class="side-nav">
+            <a href="#" class="active"><span>▦</span> Overview</a>
+            <a href="#search-panel"><span>⌕</span> Semantic Search</a>
+            <a href="#analytics"><span>▥</span> Analytics</a>
+            <a href="#platforms"><span>◎</span> Websites</a>
+            <a href="#history"><span>◷</span> Search History</a>
+        </nav>
+
+        <p class="menu-label">MANAGEMENT</p>
+
+        <nav class="side-nav">
+            <a href="#api"><span>⌘</span> API Integration</a>
+            <a href="#settings"><span>⚙</span> Settings</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="help-card">
+                <div class="help-icon">?</div>
+                <strong>Need assistance?</strong>
+                <p>Explore the FilterX search experience.</p>
+                <a href="index.html">Visit website →</a>
+            </div>
+
+            <div class="profile">
+                <div class="avatar">HK</div>
+                <div class="profile-info">
+                    <strong>Harshpreet Kaur</strong>
+                    <small>Project Administrator</small>
+                </div>
+                <span>•••</span>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div class="breadcrumb">Workspace <span>/</span> Overview</div>
+            <div class="top-actions">
+                <span class="system-status"><i></i> System operational</span>
+                <button class="icon-button" title="Notifications">♧</button>
+                <div class="top-avatar">HK</div>
+            </div>
+        </header>
+
+        <section class="welcome">
+            <div>
+                <span class="eyebrow">YOUR INTELLIGENT SEARCH WORKSPACE</span>
+                <h1>Welcome back, Harshpreet <span>✦</span></h1>
+                <p>Manage your search experience and explore meaningful results.</p>
+            </div>
+            <a href="#search-panel" class="new-search">＋ New Search</a>
+        </section>
+
+        <section class="metric-grid">
+            <article class="metric-card">
+                <div class="metric-top"><span>Total Records</span><span class="metric-icon blue-icon">▤</span></div>
+                <strong>7</strong>
+                <small>Across 3 demo websites</small>
+            </article>
+
+            <article class="metric-card">
+                <div class="metric-top"><span>AI Embeddings</span><span class="metric-icon purple-icon">✦</span></div>
+                <strong>7</strong>
+                <small>Successfully generated</small>
+            </article>
+
+            <article class="metric-card">
+                <div class="metric-top"><span>Connected Websites</span><span class="metric-icon green-icon">◎</span></div>
+                <strong>3</strong>
+                <small>Demo platforms configured</small>
+            </article>
+
+            <article class="metric-card">
+                <div class="metric-top"><span>Vector Engine</span><span class="metric-icon orange-icon">⌁</span></div>
+                <strong class="active-value">Active</strong>
+                <small>PostgreSQL + pgvector</small>
+            </article>
+        </section>
+
+        <section class="content-grid">
+
+            <div class="panel search-panel" id="search-panel">
+                <div class="panel-heading">
+                    <div>
+                        <span class="eyebrow">AI DISCOVERY ENGINE</span>
+                        <h2>Semantic Search</h2>
+                        <p>Describe what you are looking for in natural language.</p>
+                    </div>
+                    <span class="ai-badge">✦ AI POWERED</span>
+                </div>
+
+                <label for="websiteSelect">Select search platform</label>
+                <select id="websiteSelect">
+                    <option value="1">💻 TechStore</option>
+                    <option value="2">💼 CareerConnect</option>
+                    <option value="3">📚 StudyHub</option>
+                </select>
+
+                <label for="searchInput">Your search query</label>
+                <div class="search-box">
+                    <span>⌕</span>
+                    <input id="searchInput" type="text" placeholder="e.g. Find a laptop suitable for programming...">
+                    <button id="searchButton">Search →</button>
+                </div>
+
+                <div class="suggestions">
+                    <span>Try:</span>
+                    <button data-query="laptop for programming with good RAM">Programming laptop</button>
+                    <button data-query="Python developer jobs in Toronto">Python jobs</button>
+                    <button data-query="beginner database management system tutorials">DBMS tutorials</button>
+                </div>
+
+                <div class="search-message" id="searchMessage">
+                    Select a platform and enter a search query to begin.
+                </div>
+
+                <div class="results-area" id="resultsArea"></div>
+            </div>
+
+            <div class="panel quick-panel">
+                <div class="panel-heading">
+                    <div>
+                        <span class="eyebrow">PLATFORM OVERVIEW</span>
+                        <h2>Quick Access</h2>
+                    </div>
+                    <span class="quick-symbol">↗</span>
+                </div>
+
+                <div class="quick-item">
+                    <div class="quick-icon tech">💻</div>
+                    <div><strong>TechStore</strong><small>Electronics discovery</small></div>
+                    <span class="connected">Connected</span>
+                </div>
+
+                <div class="quick-item">
+                    <div class="quick-icon career">💼</div>
+                    <div><strong>CareerConnect</strong><small>Job discovery</small></div>
+                    <span class="connected">Connected</span>
+                </div>
+
+                <div class="quick-item">
+                    <div class="quick-icon study">📚</div>
+                    <div><strong>StudyHub</strong><small>Learning resources</small></div>
+                    <span class="connected">Connected</span>
+                </div>
+
+                <a href="#platforms" class="view-platforms">View all platforms →</a>
+            </div>
+
+        </section>
+
+        <section class="panel analytics-panel" id="analytics">
+            <div class="panel-heading">
+                <div>
+                    <span class="eyebrow">DATABASE OVERVIEW</span>
+                    <h2>Search Intelligence</h2>
+                    <p>Technical overview of your FilterX search engine.</p>
+                </div>
+                <span class="period-tag">CURRENT PROJECT DATA</span>
+            </div>
+
+            <div class="analytics-grid">
+                <div class="analytics-box">
+                    <span>Embedding Model</span>
+                    <strong>all-MiniLM-L6-v2</strong>
+                    <small>Sentence Transformers</small>
+                </div>
+                <div class="analytics-box">
+                    <span>Vector Dimensions</span>
+                    <strong>384</strong>
+                    <small>Normalized embeddings</small>
+                </div>
+                <div class="analytics-box">
+                    <span>Similarity Metric</span>
+                    <strong>Cosine</strong>
+                    <small>Vector distance ranking</small>
+                </div>
+                <div class="analytics-box">
+                    <span>Vector Index</span>
+                    <strong>HNSW</strong>
+                    <small>Approximate nearest neighbours</small>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel platform-panel" id="platforms">
+            <div class="panel-heading">
+                <div>
+                    <span class="eyebrow">YOUR SEARCH ECOSYSTEM</span>
+                    <h2>Connected Platforms</h2>
+                </div>
+                <span class="connected">3 Active</span>
+            </div>
+
+            <div class="platform-table">
+                <div class="table-row table-header">
+                    <span>PLATFORM</span><span>WEBSITE ID</span><span>DATA RECORDS</span><span>STATUS</span>
+                </div>
+                <div class="table-row">
+                    <strong>💻 TechStore</strong><span>#1</span><span>3 records</span><span class="connected">● Active</span>
+                </div>
+                <div class="table-row">
+                    <strong>💼 CareerConnect</strong><span>#2</span><span>2 records</span><span class="connected">● Active</span>
+                </div>
+                <div class="table-row">
+                    <strong>📚 StudyHub</strong><span>#3</span><span>2 records</span><span class="connected">● Active</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel history-panel" id="history">
+            <div class="panel-heading">
+                <div>
+                    <span class="eyebrow">RECENT ACTIVITY</span>
+                    <h2>Search History</h2>
+                </div>
+            </div>
+            <p id="historyEmpty">Your new searches will appear here during this session.</p>
+            <div id="historyList"></div>
+        </section>
+
+        <section class="panel settings-panel" id="api">
+            <div class="panel-heading">
+                <div>
+                    <span class="eyebrow">DEVELOPER TOOLS</span>
+                    <h2>API Integration</h2>
+                    <p>Connect applications to the FilterX search engine.</p>
+                </div>
+            </div>
+            <div class="api-placeholder">
+                <span>⌘</span>
+                <div>
+                    <strong>Search API</strong>
+                    <p>FastAPI integration is the next development step.</p>
+                </div>
+                <span class="coming-soon">IN DEVELOPMENT</span>
+            </div>
+        </section>
+
+        <section class="panel settings-panel" id="settings">
+            <div class="panel-heading">
+                <div>
+                    <span class="eyebrow">WORKSPACE SETTINGS</span>
+                    <h2>Project Configuration</h2>
+                </div>
+            </div>
+            <div class="api-placeholder">
+                <span>⚙</span>
+                <div>
+                    <strong>FilterX Student Prototype</strong>
+                    <p>Database: Supabase PostgreSQL · Search: pgvector</p>
+                </div>
+                <span class="connected">Configured</span>
+            </div>
+        </section>
+
+        <footer class="app-footer">
+            <span>© 2026 FilterX · Intelligent Search Platform</span>
+            <span>Built with AI and PostgreSQL</span>
+        </footer>
+
+    </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
