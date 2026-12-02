@@ -2,9 +2,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from database import get_connection
 
-app = FastAPI(title="FilterX API")
+from models.semantic_search import semantic_search
+
+app = FastAPI(title="FilterX AI Search API")
 
 app.add_middleware(
     CORSMiddleware,
@@ -14,47 +15,31 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
 class SearchRequest(BaseModel):
     query: str
     website_id: int
     limit: int = 5
 
+
 @app.get("/")
 def home():
-    return {"message": "FilterX API is running!"}
+    return {"message": "FilterX AI Semantic Search API is running!"}
+
 
 @app.get("/health")
 def health():
     return {"status": "healthy"}
 
+
 @app.post("/search")
 def search(request: SearchRequest):
-    search_text = f"%{request.query.strip()}%"
 
-    sql = """
-        SELECT record_id, title, description, metadata
-        FROM records
-        WHERE website_id = %s
-        AND is_active = TRUE
-        AND (
-            title ILIKE %s
-            OR description ILIKE %s
-        )
-        LIMIT %s;
-    """
-
-    with get_connection() as conn:
-        with conn.cursor() as cur:
-            cur.execute(
-                sql,
-                (
-                    request.website_id,
-                    search_text,
-                    search_text,
-                    request.limit
-                )
-            )
-            results = cur.fetchall()
+    results = semantic_search(
+        query=request.query,
+        website_id=request.website_id,
+        limit=request.limit
+    )
 
     return {
         "results": [
@@ -63,7 +48,8 @@ def search(request: SearchRequest):
                 "title": row[1],
                 "description": row[2],
                 "metadata": row[3],
-                "match_type": "keyword"
+                "similarity": float(row[4]),
+                "match_type": "semantic"
             }
             for row in results
         ]

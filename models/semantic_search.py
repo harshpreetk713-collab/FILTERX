@@ -12,11 +12,16 @@ from database import get_connection
 
 MODEL_NAME = "all-MiniLM-L6-v2"
 
+# Load model only once
+print("Loading FilterX AI model...")
+model = SentenceTransformer(MODEL_NAME)
+print("Model loaded successfully!")
+
 
 def semantic_search(query, website_id, limit=5):
-    model = SentenceTransformer(MODEL_NAME)
 
     print("Creating query embedding...")
+
     embedding = model.encode(
         query,
         normalize_embeddings=True
@@ -54,6 +59,7 @@ def semantic_search(query, website_id, limit=5):
 
 
 if __name__ == "__main__":
+
     print("\nFILTERX - Semantic Search")
     print("1. TechStore")
     print("2. CareerConnect")
@@ -70,6 +76,7 @@ if __name__ == "__main__":
         print("No matching records found.")
 
     for result in results:
+
         record_id, title, description, metadata, similarity = result
 
         print("\nTitle:", title)
