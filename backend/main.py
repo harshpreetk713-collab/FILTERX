@@ -2,13 +2,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-import sys
-import os
-
-PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, PROJECT_ROOT)
-
-from models.semantic_search import semantic_search
+from database import get_connection
 
 app = FastAPI(title="FilterX API")
 
@@ -35,11 +29,32 @@ def health():
 
 @app.post("/search")
 def search(request: SearchRequest):
-    results = semantic_search(
-        request.query,
-        request.website_id,
-        request.limit
-    )
+    search_text = f"%{request.query.strip()}%"
+
+    sql = """
+        SELECT record_id, title, description, metadata
+        FROM records
+        WHERE website_id = %s
+        AND is_active = TRUE
+        AND (
+            title ILIKE %s
+            OR description ILIKE %s
+        )
+        LIMIT %s;
+    """
+
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                sql,
+                (
+                    request.website_id,
+                    search_text,
+                    search_text,
+                    request.limit
+                )
+            )
+            results = cur.fetchall()
 
     return {
         "results": [
@@ -48,7 +63,7 @@ def search(request: SearchRequest):
                 "title": row[1],
                 "description": row[2],
                 "metadata": row[3],
-                "similarity": float(row[4])
+                "match_type": "keyword"
             }
             for row in results
         ]
