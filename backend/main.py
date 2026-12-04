@@ -34,7 +34,6 @@ def health():
 
 @app.post("/search")
 def search(request: SearchRequest):
-
     results = vector_search(
         embedding=request.embedding,
         website_id=request.website_id,
