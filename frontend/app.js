@@ -7,13 +7,54 @@ const resultsArea = document.getElementById("resultsArea");
 const historyList = document.getElementById("historyList");
 const historyEmpty = document.getElementById("historyEmpty");
 
-const API_URL =
-    "http://127.0.0.1:8001/search";
+const API_URL = "https://filterx-api-harshpreet.onrender.com/search";
+
 const platformNames = {
     1: "TechStore",
     2: "CareerConnect",
     3: "StudyHub"
 };
+
+// AI embedding model
+let extractorPromise = null;
+
+async function getEmbeddingModel() {
+    if (!extractorPromise) {
+        searchMessage.textContent =
+            "Loading AI embedding model for the first time...";
+
+        const { pipeline } = await import(
+            "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2"
+        );
+
+        extractorPromise = pipeline(
+            "feature-extraction",
+            "Xenova/all-MiniLM-L6-v2"
+        );
+    }
+
+    return extractorPromise;
+}
+
+// Generate 384-dimensional embedding
+async function generateEmbedding(query) {
+    const extractor = await getEmbeddingModel();
+
+    const output = await extractor(query, {
+        pooling: "mean",
+        normalize: true
+    });
+
+    const embedding = Array.from(output.data);
+
+    if (embedding.length !== 384) {
+        throw new Error(
+            `Expected 384 dimensions but got ${embedding.length}`
+        );
+    }
+
+    return embedding;
+}
 
 // Read platform selection from landing page links.
 const params = new URLSearchParams(window.location.search);
@@ -78,9 +119,7 @@ function displayResults(results) {
 
         card.innerHTML = `
             <strong>${escapeHTML(result.title)}</strong>
-
             <p>${escapeHTML(result.description || "")}</p>
-
             <div class="result-meta">
                 <span>${escapeHTML(metadata)}</span>
                 <span>${escapeHTML(matchLabel)}</span>
@@ -102,7 +141,6 @@ function addHistory(query, platform) {
 
     entry.innerHTML = `
         <strong>${escapeHTML(query)}</strong>
-
         <div style="color:#8490a3;margin-top:5px">
             ${escapeHTML(platform)} ·
             ${new Date().toLocaleTimeString()}
@@ -112,7 +150,7 @@ function addHistory(query, platform) {
     historyList.prepend(entry);
 }
 
-// Search the live FilterX backend.
+// Search the live FilterX vector database.
 async function performSearch() {
     const query = searchInput.value.trim();
     const websiteId = websiteSelect.value;
@@ -121,37 +159,39 @@ async function performSearch() {
     if (!query) {
         searchMessage.textContent =
             "Please enter a search query first.";
-
         searchInput.focus();
         return;
     }
 
     searchButton.disabled = true;
     searchButton.textContent = "Searching...";
-
     resultsArea.innerHTML = "";
 
-    searchMessage.textContent =
-        `Searching live ${platform} database...`;
-
     try {
+        searchMessage.textContent =
+            "Generating AI search embedding...";
+
+        const embedding = await generateEmbedding(query);
+
+        searchMessage.textContent =
+            `Searching ${platform} using AI vector search...`;
+
         const response = await fetch(API_URL, {
             method: "POST",
-
             headers: {
                 "Content-Type": "application/json"
             },
-
             body: JSON.stringify({
-                query: query,
+                embedding: embedding,
                 website_id: Number(websiteId),
                 limit: 5
             })
         });
 
         if (!response.ok) {
+            const errorText = await response.text();
             throw new Error(
-                `Server returned status ${response.status}`
+                `Server error ${response.status}: ${errorText}`
             );
         }
 
@@ -160,7 +200,7 @@ async function performSearch() {
         displayResults(data.results);
 
         searchMessage.textContent =
-            `Live database search completed for ${platform}.`;
+            `AI semantic search completed for ${platform}.`;
 
         addHistory(query, platform);
 
@@ -168,15 +208,12 @@ async function performSearch() {
         console.error("FilterX API error:", error);
 
         searchMessage.textContent =
-            "Could not connect to FilterX API. Please try again.";
+            "Search failed. Please check the backend connection.";
 
         resultsArea.innerHTML = `
             <div class="result-item">
                 <strong>Search temporarily unavailable</strong>
-                <p>
-                    The backend may be starting up.
-                    Please wait a moment and try again.
-                </p>
+                <p>${escapeHTML(error.message)}</p>
             </div>
         `;
 
@@ -218,4 +255,4 @@ document.querySelectorAll(".suggestions button")
         });
     });
 
-console.log("FilterX live API dashboard loaded.");
+console.log("FilterX AI vector search dashboard loaded.");

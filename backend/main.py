@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from models.semantic_search import semantic_search
+from models.vector_search import vector_search
 
 app = FastAPI(title="FilterX AI Search API")
 
@@ -17,14 +17,14 @@ app.add_middleware(
 
 
 class SearchRequest(BaseModel):
-    query: str
+    embedding: list[float]
     website_id: int
     limit: int = 5
 
 
 @app.get("/")
 def home():
-    return {"message": "FilterX AI Semantic Search API is running!"}
+    return {"message": "FilterX AI Vector Search API is running!"}
 
 
 @app.get("/health")
@@ -35,8 +35,8 @@ def health():
 @app.post("/search")
 def search(request: SearchRequest):
 
-    results = semantic_search(
-        query=request.query,
+    results = vector_search(
+        embedding=request.embedding,
         website_id=request.website_id,
         limit=request.limit
     )
